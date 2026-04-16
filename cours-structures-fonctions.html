@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataCode Academy — Structures & Procédural</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Clash+Display:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #05080f;
+  --surface: #0d1117;
+  --card: #161b22;
+  --card2: #1c2330;
+  --border: #21262d;
+  --border2: #30363d;
+  --primary: #ff6b35;
+  --primary2: #ff8c5a;
+  --blue: #58a6ff;
+  --green: #3fb950;
+  --purple: #bc8cff;
+  --yellow: #e3b341;
+  --red: #f85149;
+  --text: #e6edf3;
+  --muted: #7d8590;
+  --muted2: #484f58;
+  --mono: 'DM Mono', monospace;
+  --display: 'Clash Display', sans-serif;
+  --body: 'Outfit', sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* NOISE TEXTURE */
+body::after {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:0;
+  opacity:0.4;
+}
+
+body::before {
+  content:'';
+  position:fixed;
+  top:-50%;
+  left:-20%;
+  width:600px;
+  height:600px;
+  background: radial-gradient(circle, rgba(255,107,53,0.06) 0%, transparent 70%);
+  pointer-events:none;
+  z-index:0;
+}
+
+.app { position:relative; z-index:1; }
+
+/* HEADER */
+header {
+  padding:16px 32px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  gap:20px;
+  background:rgba(5,8,15,0.95);
+  backdrop-filter:blur(12px);
+  position:sticky;
+  top:0;
+  z-index:200;
+}
+
+.logo {
+  font-family: var(--display);
+  font-weight:700;
+  font-size:1.1rem;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  white-space:nowrap;
+}
+
+.logo-dot {
+  width:8px; height:8px;
+  background:var(--primary);
+  border-radius:50%;
+  box-shadow:0 0 8px var(--primary);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:0.6;transform:scale(1.3)}
+}
+
+.prog-wrap {
+  flex:1;
+  max-width:280px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+
+.prog-bar {
+  height:4px;
+  background:var(--border2);
+  border-radius:99px;
+  overflow:hidden;
+}
+
+.prog-fill {
+  height:100%;
+  background: linear-gradient(90deg, var(--primary), var(--yellow));
+  border-radius:99px;
+  transition:width 0.6s cubic-bezier(.4,0,.2,1);
+  width:0%;
+}
+
+.prog-label {
+  font-family:var(--mono);
+  font-size:0.65rem;
+  color:var(--muted);
+}
+
+.header-right {
+  margin-left:auto;
+  font-family:var(--mono);
+  font-size:0.72rem;
+  color:var(--muted);
+  background:var(--card);
+  border:1px solid var(--border);
+  padding:6px 12px;
+  border-radius:6px;
+}
+
+/* LAYOUT */
+.layout {
+  display:grid;
+  grid-template-columns:240px 1fr;
+  min-height:calc(100vh - 57px);
+}
+
+/* SIDEBAR */
+.sidebar {
+  border-right:1px solid var(--border);
+  padding:20px 12px;
+  background:var(--surface);
+  position:sticky;
+  top:57px;
+  height:calc(100vh - 57px);
+  overflow-y:auto;
+}
+
+.sb-section {
+  margin-bottom:8px;
+}
+
+.sb-group-title {
+  font-family:var(--mono);
+  font-size:0.6rem;
+  color:var(--muted2);
+  letter-spacing:2px;
+  text-transform:uppercase;
+  padding:4px 10px 8px;
+}
+
+.nav-item {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:9px 10px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:0.82rem;
+  color:var(--muted);
+  border:1px solid transparent;
+  margin-bottom:2px;
+  transition:all 0.15s;
+}
+
+.nav-item:hover { background:var(--card); color:var(--text); }
+
+.nav-item.active {
+  background:rgba(255,107,53,0.1);
+  border-color:rgba(255,107,53,0.25);
+  color:var(--primary);
+  font-weight:500;
+}
+
+.nav-item.done { color:var(--green); }
+
+.nav-icon { font-size:0.95rem; width:18px; text-align:center; flex-shrink:0; }
+.nav-check { margin-left:auto; font-size:0.7rem; color:var(--green); }
+
+/* MAIN */
+.main {
+  padding:40px 52px 80px;
+  max-width:940px;
+}
+
+/* SECTIONS */
+.section { display:none; }
+.section.active {
+  display:block;
+  animation: slideIn 0.35s ease;
+}
+
+@keyframes slideIn {
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* LESSON HEADER */
+.mod-badge {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-family:var(--mono);
+  font-size:0.65rem;
+  letter-spacing:1.5px;
+  color:var(--primary);
+  border:1px solid rgba(255,107,53,0.3);
+  background:rgba(255,107,53,0.07);
+  padding:4px 12px;
+  border-radius:99px;
+  margin-bottom:16px;
+  text-transform:uppercase;
+}
+
+.lesson-h1 {
+  font-family:var(--display);
+  font-size:2.4rem;
+  font-weight:700;
+  line-height:1.15;
+  margin-bottom:14px;
+  letter-spacing:-0.5px;
+}
+
+.lesson-intro {
+  font-size:1rem;
+  color:var(--muted);
+  line-height:1.75;
+  max-width:640px;
+  margin-bottom:32px;
+}
+
+/* ANALOGY */
+.analogy {
+  background:linear-gradient(135deg, rgba(255,107,53,0.06), rgba(227,179,65,0.04));
+  border:1px solid rgba(255,107,53,0.2);
+  border-radius:12px;
+  padding:20px 22px;
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+  margin:20px 0;
+}
+
+.a-icon { font-size:1.6rem; flex-shrink:0; }
+.a-title { font-family:var(--display); font-weight:600; font-size:0.82rem; color:var(--primary); margin-bottom:6px; letter-spacing:0.5px; text-transform:uppercase; }
+.a-text { font-size:0.84rem; color:#c9945a; line-height:1.65; }
+
+/* CALLOUT */
+.callout {
+  border-radius:9px;
+  padding:14px 18px;
+  margin:16px 0;
+  font-size:0.83rem;
+  line-height:1.65;
+  display:flex;
+  gap:11px;
+  align-items:flex-start;
+}
+.c-blue { background:rgba(88,166,255,0.07); border:1px solid rgba(88,166,255,0.2); color:#79b8ff; }
+.c-green { background:rgba(63,185,80,0.07); border:1px solid rgba(63,185,80,0.2); color:#7ee787; }
+.c-yellow { background:rgba(227,179,65,0.07); border:1px solid rgba(227,179,65,0.2); color:#e3b341; }
+.c-red { background:rgba(248,81,73,0.07); border:1px solid rgba(248,81,73,0.2); color:#ff7b72; }
+.c-icon { font-size:1rem; flex-shrink:0; margin-top:1px; }
+
+/* PSEUDOCODE */
+.pseudo {
+  background:rgba(188,140,255,0.05);
+  border:1px solid rgba(188,140,255,0.15);
+  border-radius:10px;
+  padding:20px 24px;
+  font-family:var(--mono);
+  font-size:0.8rem;
+  line-height:2;
+  margin:20px 0;
+  color:#d2a8ff;
+  overflow-x:auto;
+}
+.pseudo .kw { color:#ff7b72; font-weight:500; }
+.pseudo .fn { color:var(--blue); }
+.pseudo .val { color:var(--yellow); }
+.pseudo .str { color:var(--green); }
+.pseudo .cmt { color:var(--muted); font-style:italic; }
+.pseudo .type { color:var(--purple); }
+
+/* CARDS GRID */
+.cards {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin:22px 0;
+}
+
+.card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:18px;
+  transition:border-color 0.2s;
+}
+.card:hover { border-color:var(--primary); }
+.card h4 { font-family:var(--display); font-weight:600; font-size:0.88rem; margin-bottom:7px; display:flex; align-items:center; gap:7px; }
+.card p { font-size:0.82rem; color:var(--muted); line-height:1.6; }
+.card code { font-family:var(--mono); font-size:0.78rem; color:var(--blue); }
+
+/* EDITOR */
+.editor-zone {
+  background:var(--card);
+  border:1px solid var(--border2);
+  border-radius:12px;
+  overflow:hidden;
+  margin:24px 0;
+}
+
+.ed-header {
+  background:var(--surface);
+  padding:10px 18px;
+  display:flex;
+  align-items:center;
+  border-bottom:1px solid var(--border);
+  gap:12px;
+}
+
+.ed-dots { display:flex; gap:5px; }
+.dot { width:11px; height:11px; border-radius:50%; }
+.dot-r { background:#ff5f57; }
+.dot-y { background:#febc2e; }
+.dot-g { background:#28c840; }
+
+.ed-title {
+  font-family:var(--mono);
+  font-size:0.67rem;
+  color:var(--muted);
+  letter-spacing:1px;
+  flex:1;
+}
+
+.run-btn {
+  background:var(--primary);
+  color:#fff;
+  font-family:var(--mono);
+  font-size:0.72rem;
+  font-weight:500;
+  padding:5px 14px;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.run-btn:hover { background:var(--primary2); box-shadow:0 0 14px rgba(255,107,53,0.4); }
+
+.ed-hint {
+  font-family:var(--mono);
+  font-size:0.62rem;
+  color:var(--muted2);
+}
+
+.ed-body { display:flex; }
+
+.code-ta {
+  flex:1;
+  background:transparent;
+  border:none;
+  padding:18px 20px;
+  font-family:var(--mono);
+  font-size:0.82rem;
+  color:#79c0ff;
+  outline:none;
+  resize:none;
+  min-height:180px;
+  line-height:1.75;
+  tab-size:2;
+}
+
+.out-panel {
+  width:260px;
+  flex-shrink:0;
+  border-left:1px solid var(--border);
+  padding:18px 16px;
+  font-family:var(--mono);
+  font-size:0.78rem;
+  line-height:1.8;
+  color:var(--green);
+  background:rgba(0,0,0,0.3);
+  min-height:180px;
+  overflow-y:auto;
+}
+
+.out-lbl {
+  font-size:0.6rem;
+  color:var(--muted2);
+  letter-spacing:2px;
+  margin-bottom:10px;
+  text-transform:uppercase;
+}
+
+.out-line::before { content:'› '; color:var(--muted2); }
+.out-err { color:var(--red) !important; }
+
+/* SEPARATOR */
+hr.sep { border:none; border-top:1px solid var(--border); margin:36px 0; }
+
+/* NAV BUTTONS */
+.nav-btns {
+  display:flex;
+  gap:12px;
+  margin-top:44px;
+  padding-top:20px;
+  border-top:1px solid var(--border);
+  align-items:center;
+}
+
+.btn-back {
+  background:var(--card);
+  border:1px solid var(--border2);
+  color:var(--muted);
+  font-family:var(--body);
+  font-weight:500;
+  padding:11px 22px;
+  border-radius:7px;
+  cursor:pointer;
+  font-size:0.84rem;
+  transition:all 0.15s;
+}
+.btn-back:hover { color:var(--text); border-color:var(--muted); }
+
+.btn-fwd {
+  margin-left:auto;
+  background:var(--primary);
+  border:none;
+  color:#fff;
+  font-family:var(--body);
+  font-weight:600;
+  padding:11px 26px;
+  border-radius:7px;
+  cursor:pointer;
+  font-size:0.84rem;
+  transition:all 0.2s;
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.btn-fwd:hover { background:var(--primary2); transform:translateY(-2px); box-shadow:0 4px 20px rgba(255,107,53,0.35); }
+
+/* QUIZ */
+.quiz {
+  background:var(--card);
+  border:1px solid var(--border2);
+  border-radius:12px;
+  padding:24px;
+  margin:24px 0;
+}
+
+.quiz-q {
+  font-family:var(--display);
+  font-weight:600;
+  font-size:0.97rem;
+  margin-bottom:18px;
+  display:flex;
+  gap:9px;
+  align-items:flex-start;
+  line-height:1.5;
+}
+
+.qbadge {
+  background:rgba(188,140,255,0.15);
+  border:1px solid rgba(188,140,255,0.3);
+  color:var(--purple);
+  font-family:var(--mono);
+  font-size:0.6rem;
+  padding:3px 8px;
+  border-radius:4px;
+  white-space:nowrap;
+  margin-top:3px;
+  flex-shrink:0;
+}
+
+.quiz-opts { display:flex; flex-direction:column; gap:8px; }
+
+.qopt {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:7px;
+  padding:11px 14px;
+  cursor:pointer;
+  font-size:0.83rem;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  transition:all 0.15s;
+}
+.qopt:hover { border-color:var(--purple); background:rgba(188,140,255,0.04); }
+.qopt.ok { border-color:var(--green); background:rgba(63,185,80,0.07); color:var(--green); }
+.qopt.nok { border-color:var(--red); background:rgba(248,81,73,0.07); color:var(--red); }
+
+.qletter {
+  width:24px; height:24px;
+  border-radius:5px;
+  background:var(--border2);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--mono);
+  font-size:0.7rem;
+  flex-shrink:0;
+}
+
+.qfb {
+  margin-top:14px;
+  padding:11px 15px;
+  border-radius:7px;
+  font-size:0.82rem;
+  display:none;
+}
+.qfb.show { display:block; }
+.qfb.ok { background:rgba(63,185,80,0.08); border:1px solid rgba(63,185,80,0.2); color:var(--green); }
+.qfb.nok { background:rgba(248,81,73,0.08); border:1px solid rgba(248,81,73,0.2); color:var(--red); }
+
+/* ===== ARRAY VISUALIZER ===== */
+.array-viz {
+  background:var(--card);
+  border:1px solid var(--border2);
+  border-radius:12px;
+  padding:24px;
+  margin:24px 0;
+}
+
+.viz-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:20px;
+}
+
+.viz-title {
+  font-family:var(--display);
+  font-weight:600;
+  font-size:0.88rem;
+  color:var(--muted);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.array-display {
+  display:flex;
+  gap:0;
+  margin-bottom:16px;
+  overflow-x:auto;
+  padding-bottom:4px;
+}
+
+.arr-cell {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  flex-shrink:0;
+}
+
+.arr-box {
+  width:58px;
+  height:52px;
+  border:2px solid var(--border2);
+  border-right:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--mono);
+  font-weight:500;
+  font-size:1rem;
+  transition:all 0.3s;
+  background:var(--surface);
+  position:relative;
+}
+
+.arr-cell:last-child .arr-box { border-right:2px solid var(--border2); border-radius:0 6px 6px 0; }
+.arr-cell:first-child .arr-box { border-radius:6px 0 0 6px; }
+
+.arr-box.hi {
+  background:rgba(255,107,53,0.12);
+  border-color:var(--primary);
+  color:var(--primary);
+  transform:translateY(-4px);
+  box-shadow:0 4px 16px rgba(255,107,53,0.25);
+}
+
+.arr-box.found {
+  background:rgba(63,185,80,0.12);
+  border-color:var(--green);
+  color:var(--green);
+  transform:translateY(-4px);
+  box-shadow:0 4px 16px rgba(63,185,80,0.25);
+}
+
+.arr-idx {
+  font-family:var(--mono);
+  font-size:0.62rem;
+  color:var(--muted2);
+  margin-top:5px;
+}
+
+.arr-controls {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+
+.vi {
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:5px;
+  padding:7px 11px;
+  color:var(--text);
+  font-family:var(--mono);
+  font-size:0.8rem;
+  outline:none;
+  width:100px;
+  transition:border-color 0.15s;
+}
+.vi:focus { border-color:var(--primary); }
+.vi.wide { width:160px; }
+
+.vbtn {
+  font-family:var(--mono);
+  font-size:0.75rem;
+  font-weight:500;
+  padding:7px 14px;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+  transition:all 0.15s;
+}
+.vbtn-p { background:var(--primary); color:#fff; }
+.vbtn-p:hover { opacity:0.85; }
+.vbtn-b { background:var(--blue); color:#000; }
+.vbtn-b:hover { opacity:0.85; }
+.vbtn-g { background:var(--green); color:#000; }
+.vbtn-g:hover { opacity:0.85; }
+.vbtn-r { background:var(--red); color:#fff; }
+.vbtn-r:hover { opacity:0.85; }
+
+.arr-msg {
+  margin-top:12px;
+  font-family:var(--mono);
+  font-size:0.78rem;
+  color:var(--muted);
+  min-height:20px;
+  transition:all 0.2s;
+}
+
+/* ===== MATRIX VISUALIZER ===== */
+.matrix-viz {
+  background:var(--card);
+  border:1px solid var(--border2);
+  border-radius:12px;
+  padding:24px;
+  margin:24px 0;
+}
+
+.matrix-display {
+  display:inline-flex;
+  flex-direction:column;
+  gap:3px;
+  margin:16px 0;
+  position:relative;
+}
+
+.mat-row { display:flex; gap:3px; }
+
+.mat-cell {
+  width:54px;
+  height:46px;
+  border:1px solid var(--border2);
+  border-radius:5px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--mono);
+  font-size:0.85rem;
+  font-weight:500;
+  background:var(--surface);
+  cursor:pointer;
+  transition:all 0.2s;
+  position:relative;
+}
+
+.mat-cell:hover {
+  border-color:var(--blue);
+  background:rgba(88,166,255,0.07);
+  transform:scale(1.05);
+  z-index:2;
+}
+
+.mat-cell.hi-row { background:rgba(255,107,53,0.07); border-color:rgba(255,107,53,0.4); }
+.mat-cell.hi-col { background:rgba(88,166,255,0.07); border-color:rgba(88,166,255,0.4); }
+.mat-cell.hi-diag { background:rgba(188,140,255,0.1); border-color:var(--purple); color:var(--purple); font-weight:700; }
+.mat-cell.selected { background:rgba(63,185,80,0.1); border-color:var(--green); color:var(--green); }
+
+.mat-coords {
+  position:absolute;
+  top:2px;
+  right:4px;
+  font-size:0.5rem;
+  color:var(--muted2);
+  font-family:var(--mono);
+}
+
+.mat-controls {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-top:12px;
+}
+
+.mat-legend {
+  display:flex;
+  gap:16px;
+  margin-top:12px;
+  font-size:0.75rem;
+  color:var(--muted);
+  flex-wrap:wrap;
+}
+
+.leg-item { display:flex; align-items:center; gap:5px; }
+.leg-dot { width:10px; height:10px; border-radius:2px; flex-shrink:0; }
+
+/* ===== STRING VISUALIZER ===== */
+.string-viz {
+  background:var(--card);
+  border:1px solid var(--border2);
+  border-radius:12px;
+  padding:24px;
+  margin:24px 0;
+}
+
+.str-display {
+  display:flex;
+  gap:2px;
+  margin:16px 0;
+  flex-wrap:wrap;
+}
+
+.str-char {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+}
+
+.char-box {
+  width:36px;
+  height:36px;
+  border:1px solid var(--border2);
+  border-radius:5px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--mono);
+  font-size:0.9rem;
+  background:var(--surface);
+  transition:all 0.2s;
+  cursor:pointer;
+}
+
+.char-box:hover, .char-box.hi {
+  background:rgba(88,166,255,0.1);
+  border-color:var(--blue);
+  color:var(--blue);
+  transform:translateY(-3px);
+}
+
+.char-box.found { background:rgba(63,185,80,0.1); border-color:var(--green); color:var(--green); transform:translateY(-3px); }
+
+.char-idx {
+  font-family:var(--mono);
+  font-size:0.55rem;
+  color:var(--muted2);
+}
+
+.char-space { background:rgba(255,107,53,0.1) !important; color:var(--primary) !important; font-size:0.6rem !important; }
+
+/* ===== FUNCTION VISUALIZER ===== */
+.func-viz {
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  gap:20px;
+  align-items:center;
+  margin:24px 0;
+  background:var(--card);
+  border:1px solid var(--border2);
+  border-radius:12px;
+  padding:24px;
+}
+
+.fv-box {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:16px;
+}
+
+.fv-label {
+  font-family:var(--mono);
+  font-size:0.65rem;
+  color:var(--muted2);
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  margin-bottom:12px;
+}
+
+.fv-params { display:flex; flex-direction:column; gap:7px; }
+
+.param-chip {
+  background:var(--card2);
+  border:1px solid var(--border2);
+  border-radius:5px;
+  padding:7px 11px;
+  font-family:var(--mono);
+  font-size:0.78rem;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  transition:all 0.3s;
+}
+
+.param-chip.flowing {
+  border-color:var(--primary);
+  background:rgba(255,107,53,0.08);
+  color:var(--primary);
+  transform:translateX(6px);
+}
+
+.param-type { color:var(--purple); font-size:0.7rem; }
+
+.fv-arrow {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  color:var(--muted2);
+  font-size:0.75rem;
+  font-family:var(--mono);
+}
+
+.arrow-line {
+  width:60px;
+  height:2px;
+  background:linear-gradient(90deg, var(--primary), var(--yellow));
+  border-radius:99px;
+  position:relative;
+}
+
+.arrow-line::after {
+  content:'▶';
+  position:absolute;
+  right:-8px;
+  top:-8px;
+  font-size:0.7rem;
+  color:var(--yellow);
+}
+
+.fv-func {
+  background:rgba(255,107,53,0.06);
+  border:2px solid rgba(255,107,53,0.3);
+  border-radius:9px;
+  padding:16px;
+  text-align:center;
+}
+
+.fv-fname {
+  font-family:var(--display);
+  font-weight:700;
+  font-size:1.1rem;
+  color:var(--primary);
+  margin-bottom:6px;
+}
+
+.fv-fbody {
+  font-family:var(--mono);
+  font-size:0.72rem;
+  color:var(--muted);
+  line-height:1.7;
+}
+
+.fv-ret {
+  margin-top:8px;
+  background:rgba(63,185,80,0.08);
+  border:1px solid rgba(63,185,80,0.2);
+  border-radius:5px;
+  padding:5px 10px;
+  font-family:var(--mono);
+  font-size:0.75rem;
+  color:var(--green);
+}
+
+.fv-result .param-chip {
+  background:rgba(63,185,80,0.08);
+  border-color:var(--green);
+  color:var(--green);
+}
+
+/* SCOPE TABLE */
+.scope-table {
+  width:100%;
+  border-collapse:collapse;
+  font-family:var(--mono);
+  font-size:0.8rem;
+  margin:16px 0;
+}
+.scope-table th {
+  background:var(--surface);
+  padding:9px 14px;
+  text-align:left;
+  font-size:0.68rem;
+  color:var(--muted);
+  letter-spacing:1px;
+  text-transform:uppercase;
+  border:1px solid var(--border);
+}
+.scope-table td {
+  padding:9px 14px;
+  border:1px solid var(--border);
+  background:var(--card);
+  vertical-align:top;
+}
+.scope-table tr:hover td { background:var(--card2); }
+.scope-local { color:var(--blue); }
+.scope-global { color:var(--green); }
+.scope-param { color:var(--primary); }
+
+/* PARAM TRANSMISSION */
+.param-demo {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  margin:20px 0;
+}
+
+.pd-box {
+  background:var(--card);
+  border:1px solid var(--border2);
+  border-radius:10px;
+  padding:18px;
+}
+.pd-title {
+  font-family:var(--display);
+  font-weight:600;
+  font-size:0.85rem;
+  margin-bottom:4px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.pd-sub { font-size:0.78rem; color:var(--muted); margin-bottom:12px; line-height:1.5; }
+
+/* HERO */
+.hero {
+  text-align:center;
+  padding:50px 20px 60px;
+}
+
+.hero-eyebrow {
+  display:inline-block;
+  font-family:var(--mono);
+  font-size:0.72rem;
+  letter-spacing:2px;
+  color:var(--primary);
+  border:1px solid rgba(255,107,53,0.3);
+  background:rgba(255,107,53,0.06);
+  padding:5px 14px;
+  border-radius:99px;
+  margin-bottom:22px;
+}
+
+.hero h1 {
+  font-family:var(--display);
+  font-size:3.2rem;
+  font-weight:700;
+  line-height:1.1;
+  margin-bottom:18px;
+  letter-spacing:-1px;
+}
+
+.hero h1 span {
+  background:linear-gradient(135deg, var(--primary) 0%, var(--yellow) 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+.hero p {
+  font-size:1rem;
+  color:var(--muted);
+  max-width:520px;
+  margin:0 auto 36px;
+  line-height:1.75;
+}
+
+.hero-cta {
+  background:var(--primary);
+  color:#fff;
+  font-family:var(--display);
+  font-weight:600;
+  font-size:1rem;
+  padding:14px 34px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  transition:all 0.2s;
+  letter-spacing:0.3px;
+}
+.hero-cta:hover { background:var(--primary2); transform:translateY(-2px); box-shadow:0 6px 24px rgba(255,107,53,0.35); }
+
+.modules-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-top:50px;
+  text-align:left;
+}
+
+.mg-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:18px;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.mg-card:hover { border-color:var(--primary); transform:translateY(-2px); }
+.mg-icon { font-size:1.6rem; margin-bottom:10px; }
+.mg-title { font-family:var(--display); font-weight:600; font-size:0.85rem; margin-bottom:5px; }
+.mg-desc { font-size:0.75rem; color:var(--muted); line-height:1.5; }
+
+/* FINAL */
+.final { text-align:center; padding:50px 20px; }
+.final h2 { font-family:var(--display); font-size:2.4rem; font-weight:700; margin-bottom:16px; background:linear-gradient(135deg,var(--primary),var(--yellow)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.final p { color:var(--muted); font-size:0.95rem; max-width:480px; margin:0 auto 32px; line-height:1.7; }
+
+.badges-row { display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin:28px 0; }
+.badge-chip {
+  background:var(--card);
+  border:1px solid var(--border2);
+  border-radius:9px;
+  padding:14px 18px;
+  text-align:center;
+  min-width:85px;
+}
+.badge-chip .be { font-size:1.5rem; margin-bottom:5px; }
+.badge-chip .bt { font-size:0.68rem; color:var(--muted); font-family:var(--mono); }
+
+.recap-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:660px; margin:0 auto 32px; text-align:left; }
+.recap-card { background:var(--card); border:1px solid var(--border); border-radius:9px; padding:16px; }
+.recap-card h5 { font-family:var(--display); font-weight:600; font-size:0.82rem; margin-bottom:6px; color:var(--primary); display:flex; align-items:center; gap:6px; }
+.recap-card p { font-size:0.78rem; color:var(--muted); line-height:1.6; }
+
+/* STEPS */
+.steps { display:flex; flex-direction:column; gap:0; margin:18px 0; }
+.step { display:flex; gap:14px; padding-bottom:20px; }
+.step:last-child { padding-bottom:0; }
+.step-l { display:flex; flex-direction:column; align-items:center; flex-shrink:0; }
+.step-n {
+  width:30px; height:30px;
+  border-radius:7px;
+  background:linear-gradient(135deg,var(--primary),var(--yellow));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:var(--mono);
+  font-size:0.72rem;
+  font-weight:700;
+  color:#000;
+}
+.step-ln { flex:1; width:2px; background:var(--border); margin-top:4px; }
+.step-c { padding-top:4px; }
+.step-c h5 { font-family:var(--display); font-weight:600; font-size:0.87rem; margin-bottom:3px; }
+.step-c p { font-size:0.8rem; color:var(--muted); line-height:1.6; }
+
+@media(max-width:768px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .main{padding:24px 18px 60px}
+  .hero h1{font-size:2rem}
+  .cards,.param-demo,.recap-grid,.modules-grid{grid-template-columns:1fr}
+  .ed-body{flex-direction:column}
+  .out-panel{width:100%;border-left:none;border-top:1px solid var(--border)}
+  .func-viz{grid-template-columns:1fr;text-align:center}
+  .fv-arrow{transform:rotate(90deg)}
+}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    DataCode Academy
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-bar"><div class="prog-fill" id="pFill"></div></div>
+    <div class="prog-label" id="pLabel">0 / 7 modules</div>
+  </div>
+  <div class="header-right" id="hSection">INTRO</div>
+</header>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-section">
+    <div class="sb-group-title">Structures de données</div>
+    <div class="nav-item active" id="nav-0" onclick="goTo(0)"><span class="nav-icon">🏠</span>Introduction</div>
+    <div class="nav-item" id="nav-1" onclick="goTo(1)"><span class="nav-icon">📋</span>Tableaux (Arrays)</div>
+    <div class="nav-item" id="nav-2" onclick="goTo(2)"><span class="nav-icon">🔢</span>Matrices</div>
+    <div class="nav-item" id="nav-3" onclick="goTo(3)"><span class="nav-icon">🔤</span>Chaînes de caractères</div>
+  </div>
+  <div class="sb-section">
+    <div class="sb-group-title">Programmation procédurale</div>
+    <div class="nav-item" id="nav-4" onclick="goTo(4)"><span class="nav-icon">⚙️</span>Intro procédurale</div>
+    <div class="nav-item" id="nav-5" onclick="goTo(5)"><span class="nav-icon">🔧</span>Procédures & Fonctions</div>
+    <div class="nav-item" id="nav-6" onclick="goTo(6)"><span class="nav-icon">📨</span>Paramètres & Transmission</div>
+    <div class="nav-item" id="nav-7" onclick="goTo(7)"><span class="nav-icon">🏆</span>Récapitulatif</div>
+  </div>
+</aside>
+
+<main class="main">
+
+<!-- SEC 0: INTRO HERO -->
+<div class="section active" id="sec-0">
+  <div class="hero">
+    <div class="hero-eyebrow">COURS 2 — STRUCTURES & PROCÉDURAL</div>
+    <h1>Organiser les données,<br><span>découper le code</span></h1>
+    <p>Tableaux, matrices, chaînes, fonctions, procédures — les outils qui transforment un script en vrai programme structuré.</p>
+    <button class="hero-cta" onclick="goTo(1)">Commencer →</button>
+    <div class="modules-grid">
+      <div class="mg-card" onclick="goTo(1)"><div class="mg-icon">📋</div><div class="mg-title">Tableaux</div><div class="mg-desc">Stocker plusieurs valeurs dans une seule variable</div></div>
+      <div class="mg-card" onclick="goTo(2)"><div class="mg-icon">🔢</div><div class="mg-title">Matrices</div><div class="mg-desc">Tableaux à 2 dimensions — lignes et colonnes</div></div>
+      <div class="mg-card" onclick="goTo(3)"><div class="mg-icon">🔤</div><div class="mg-title">Chaînes</div><div class="mg-desc">Manipuler du texte comme un tableau de caractères</div></div>
+      <div class="mg-card" onclick="goTo(4)"><div class="mg-icon">⚙️</div><div class="mg-title">Procédural</div><div class="mg-desc">Découper un programme en blocs réutilisables</div></div>
+      <div class="mg-card" onclick="goTo(5)"><div class="mg-icon">🔧</div><div class="mg-title">Proc. & Fonctions</div><div class="mg-desc">Théorie et pratique des sous-programmes</div></div>
+      <div class="mg-card" onclick="goTo(6)"><div class="mg-icon">📨</div><div class="mg-title">Paramètres</div><div class="mg-desc">Valeur, référence — comment les données circulent</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SEC 1: TABLEAUX -->
+<div class="section" id="sec-1">
+  <div class="mod-badge">MODULE 01 — STRUCTURES DE DONNÉES</div>
+  <h2 class="lesson-h1">Tableaux (Arrays)</h2>
+  <p class="lesson-intro">Un tableau, c'est une rangée de cases numérotées qui stockent des données du même type. Fini d'écrire <code style="font-family:var(--mono);color:var(--blue)">note1, note2, note3...</code> — on met tout dans une seule variable !</p>
+
+  <div class="analogy">
+    <div class="a-icon">🚌</div>
+    <div>
+      <div class="a-title">ANALOGIE : LE CAR RAPIDE DE DAKAR</div>
+      <div class="a-text">Un car rapide a des <strong>places numérotées</strong> : place 0, place 1, place 2... Chaque place peut accueillir un passager. Le tableau, c'est le car. Les valeurs, c'est les passagers. L'index (numéro), c'est le numéro de siège. Et attention — <strong>ça commence à 0</strong>, pas à 1 !</div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h4>📐 Déclaration</h4>
+      <p>En pseudocode : <code>notes : TABLEAU[5] de Entier</code><br>En JavaScript : <code>let notes = [12,14,16,10,18]</code></p>
+    </div>
+    <div class="card">
+      <h4>🔑 Accès par index</h4>
+      <p>On accède à un élément avec son index entre crochets. <code>notes[0]</code> retourne le <strong>premier</strong> élément. <code>notes[4]</code> retourne le dernier (sur 5 éléments).</p>
+    </div>
+    <div class="card">
+      <h4>📏 Taille (length)</h4>
+      <p>Le nombre d'éléments dans le tableau. En JS : <code>notes.length</code>. Utile pour les boucles qui parcourent tout le tableau.</p>
+    </div>
+    <div class="card">
+      <h4>🔄 Parcours</h4>
+      <p>On combine tableau + boucle : <code>for(let i=0; i &lt; tab.length; i++)</code> pour traiter chaque élément un par un.</p>
+    </div>
+  </div>
+
+  <div class="callout c-yellow">
+    <span class="c-icon">⚠️</span>
+    <span><strong>INDEX COMMENCE À 0 !</strong> C'est la source d'erreur numéro 1 des débutants. Un tableau de 5 éléments a des index de 0 à 4, jamais 5. <code style="font-family:var(--mono)">tab[5]</code> → undefined !</span>
+  </div>
+
+  <!-- ARRAY VISUALIZER -->
+  <div class="array-viz">
+    <div class="viz-header">
+      <div class="viz-title">🎮 Visualiseur de tableau interactif</div>
+    </div>
+    <div class="array-display" id="arrDisplay"></div>
+    <div class="arr-controls">
+      <input class="vi" id="arrSearchVal" placeholder="Chercher val.">
+      <button class="vbtn vbtn-b" onclick="arrSearch()">🔍 Rechercher</button>
+      <input class="vi" id="arrAddVal" placeholder="Ajouter val.">
+      <button class="vbtn vbtn-g" onclick="arrAdd()">+ Ajouter</button>
+      <button class="vbtn vbtn-r" onclick="arrPop()">− Supprimer dernier</button>
+      <button class="vbtn vbtn-p" onclick="arrReset()">↺ Reset</button>
+    </div>
+    <div class="arr-msg" id="arrMsg">👆 Clique sur une case pour voir son index et sa valeur</div>
+  </div>
+
+  <div class="pseudo">
+    <div><span class="kw">ALGORITHME</span> <span class="fn">AfficherNotes</span></div>
+    <div><span class="kw">VARIABLES</span></div>
+    <div>&nbsp;&nbsp;notes : <span class="type">TABLEAU</span>[5] <span class="kw">de</span> <span class="type">Entier</span></div>
+    <div>&nbsp;&nbsp;i : <span class="type">Entier</span></div>
+    <div><span class="kw">DÉBUT</span></div>
+    <div>&nbsp;&nbsp;notes ← [<span class="val">14</span>, <span class="val">16</span>, <span class="val">12</span>, <span class="val">18</span>, <span class="val">10</span>]</div>
+    <div>&nbsp;&nbsp;<span class="kw">POUR</span> i <span class="kw">DE</span> <span class="val">0</span> <span class="kw">À</span> <span class="val">4</span> <span class="kw">FAIRE</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">AFFICHER</span>(<span class="str">"notes["</span>, i, <span class="str">"] = "</span>, notes[i])</div>
+    <div>&nbsp;&nbsp;<span class="kw">FIN POUR</span></div>
+    <div><span class="kw">FIN</span></div>
+  </div>
+
+  <div class="editor-zone">
+    <div class="ed-header">
+      <div class="ed-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <div class="ed-title">TABLEAUX EN ACTION</div>
+      <div class="ed-hint">Ctrl+Enter pour exécuter</div>
+      <button class="run-btn" onclick="runCode('e1')">▶ Run</button>
+    </div>
+    <div class="ed-body">
+      <textarea class="code-ta" id="e1" spellcheck="false">// Déclaration d'un tableau
+let notes = [14, 16, 12, 18, 10, 15]
+
+// Accès par index
+console.log("Première note : " + notes[0])
+console.log("Dernière note : " + notes[notes.length - 1])
+console.log("Taille du tableau : " + notes.length)
+
+// Parcours avec boucle
+console.log("--- Toutes les notes ---")
+for (let i = 0; i < notes.length; i++) {
+  console.log("notes[" + i + "] = " + notes[i])
+}
+
+// Calcul de la moyenne
+let total = 0
+for (let i = 0; i < notes.length; i++) {
+  total += notes[i]
+}
+let moyenne = total / notes.length
+console.log("--- Moyenne : " + moyenne.toFixed(2))</textarea>
+      <div class="out-panel" id="out-e1"><div class="out-lbl">OUTPUT</div></div>
+    </div>
+  </div>
+
+  <hr class="sep">
+  <div class="quiz" id="q1">
+    <div class="quiz-q"><span class="qbadge">QUIZ</span>Dans un tableau de 8 éléments, quel est l'index du DERNIER élément ?</div>
+    <div class="quiz-opts">
+      <div class="qopt" onclick="chkQ('q1',this,false)"><div class="qletter">A</div>8</div>
+      <div class="qopt" onclick="chkQ('q1',this,true)"><div class="qletter">B</div>7</div>
+      <div class="qopt" onclick="chkQ('q1',this,false)"><div class="qletter">C</div>9</div>
+      <div class="qopt" onclick="chkQ('q1',this,false)"><div class="qletter">D</div>1</div>
+    </div>
+    <div class="qfb" id="q1-fb"></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn-back" onclick="goTo(0)">← Accueil</button>
+    <button class="btn-fwd" onclick="goTo(2)">Matrices →</button>
+  </div>
+</div>
+
+<!-- SEC 2: MATRICES -->
+<div class="section" id="sec-2">
+  <div class="mod-badge">MODULE 02 — STRUCTURES DE DONNÉES</div>
+  <h2 class="lesson-h1">Matrices (Tableaux 2D)</h2>
+  <p class="lesson-intro">Une matrice, c'est un tableau de tableaux — des lignes et des colonnes. Parfait pour représenter des grilles, des tableaux de notes, des cartes, des images.</p>
+
+  <div class="analogy">
+    <div class="a-icon">📊</div>
+    <div>
+      <div class="a-title">ANALOGIE : LE TABLEAU DE NOTES DE CLASSE</div>
+      <div class="a-text">Imagine le registre du professeur : <strong>lignes = élèves</strong>, <strong>colonnes = matières</strong>. Pour la note de l'élève 2 en matière 3, tu vas à la ligne 2, colonne 3 → c'est exactement <code style="font-family:var(--mono);color:var(--primary)">matrice[2][3]</code> !</div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h4>📐 Déclaration</h4>
+      <p>Pseudocode : <code>M : TABLEAU[3][4] de Entier</code><br>3 lignes, 4 colonnes. En JS : tableau de tableaux.</p>
+    </div>
+    <div class="card">
+      <h4>🎯 Accès [i][j]</h4>
+      <p><code>M[i][j]</code> où <code>i</code> = ligne, <code>j</code> = colonne. Les deux index commencent à 0. <code>M[0][0]</code> = coin supérieur gauche.</p>
+    </div>
+    <div class="card">
+      <h4>🔄 Double boucle</h4>
+      <p>Pour parcourir une matrice : boucle extérieure sur les lignes (i), boucle intérieure sur les colonnes (j). C'est la technique standard.</p>
+    </div>
+    <div class="card">
+      <h4>↘️ Diagonale</h4>
+      <p>Sur une matrice carrée, la diagonale principale = éléments où <code>i === j</code>. Utile en mathématiques et cryptographie.</p>
+    </div>
+  </div>
+
+  <!-- MATRIX VISUALIZER -->
+  <div class="matrix-viz">
+    <div class="viz-header">
+      <div class="viz-title">🎮 Visualiseur de matrice — Clique pour explorer</div>
+    </div>
+    <div id="matDisplay"></div>
+    <div class="mat-controls">
+      <button class="vbtn vbtn-r" onclick="matHighlight('row')">🔴 Ligne sélectionnée</button>
+      <button class="vbtn vbtn-b" onclick="matHighlight('col')">🔵 Colonne sélectionnée</button>
+      <button class="vbtn" style="background:var(--purple);color:#fff" onclick="matHighlight('diag')">🟣 Diagonale</button>
+      <button class="vbtn vbtn-p" onclick="matReset()">↺ Reset</button>
+    </div>
+    <div class="mat-legend">
+      <div class="leg-item"><div class="leg-dot" style="background:rgba(255,107,53,0.4)"></div> Ligne sélectionnée</div>
+      <div class="leg-item"><div class="leg-dot" style="background:rgba(88,166,255,0.4)"></div> Colonne sélectionnée</div>
+      <div class="leg-item"><div class="leg-dot" style="background:rgba(188,140,255,0.4)"></div> Diagonale principale</div>
+      <div class="leg-item"><div class="leg-dot" style="background:rgba(63,185,80,0.4)"></div> Case sélectionnée</div>
+    </div>
+    <div class="arr-msg" id="matMsg">👆 Clique sur une case pour voir ses coordonnées [ligne][colonne]</div>
+  </div>
+
+  <div class="pseudo">
+    <div><span class="kw">ALGORITHME</span> <span class="fn">ParcoursMatrice</span></div>
+    <div><span class="kw">VARIABLES</span></div>
+    <div>&nbsp;&nbsp;M : <span class="type">TABLEAU</span>[3][3] <span class="kw">de</span> <span class="type">Entier</span></div>
+    <div>&nbsp;&nbsp;i, j : <span class="type">Entier</span></div>
+    <div><span class="kw">DÉBUT</span></div>
+    <div>&nbsp;&nbsp;<span class="kw">POUR</span> i <span class="kw">DE</span> <span class="val">0</span> <span class="kw">À</span> <span class="val">2</span> <span class="kw">FAIRE</span> <span class="cmt">// lignes</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">POUR</span> j <span class="kw">DE</span> <span class="val">0</span> <span class="kw">À</span> <span class="val">2</span> <span class="kw">FAIRE</span> <span class="cmt">// colonnes</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">AFFICHER</span>(M[i][j])</div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">FIN POUR</span></div>
+    <div>&nbsp;&nbsp;<span class="kw">FIN POUR</span></div>
+    <div><span class="kw">FIN</span></div>
+  </div>
+
+  <div class="editor-zone">
+    <div class="ed-header">
+      <div class="ed-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <div class="ed-title">MATRICES EN ACTION</div>
+      <div class="ed-hint">Ctrl+Enter</div>
+      <button class="run-btn" onclick="runCode('e2')">▶ Run</button>
+    </div>
+    <div class="ed-body">
+      <textarea class="code-ta" id="e2" spellcheck="false">// Matrice 3x3 — tableau de tableaux
+let M = [
+  [1, 2, 3],   // ligne 0
+  [4, 5, 6],   // ligne 1
+  [7, 8, 9]    // ligne 2
+]
+
+// Accès direct
+console.log("M[0][0] = " + M[0][0])  // coin haut-gauche
+console.log("M[1][2] = " + M[1][2])  // ligne 1, colonne 2
+
+// Parcours complet (double boucle)
+console.log("--- Matrice complète ---")
+for (let i = 0; i < M.length; i++) {
+  let ligne = ""
+  for (let j = 0; j < M[i].length; j++) {
+    ligne += M[i][j] + "\t"
+  }
+  console.log(ligne)
+}
+
+// Diagonale principale (i === j)
+console.log("--- Diagonale ---")
+for (let i = 0; i < M.length; i++) {
+  console.log("M["+i+"]["+i+"] = " + M[i][i])
+}</textarea>
+      <div class="out-panel" id="out-e2"><div class="out-lbl">OUTPUT</div></div>
+    </div>
+  </div>
+
+  <hr class="sep">
+  <div class="quiz" id="q2">
+    <div class="quiz-q"><span class="qbadge">QUIZ</span>Pour parcourir une matrice de 4 lignes et 5 colonnes, combien de boucles faut-il ?</div>
+    <div class="quiz-opts">
+      <div class="qopt" onclick="chkQ('q2',this,false)"><div class="qletter">A</div>Une seule boucle suffit</div>
+      <div class="qopt" onclick="chkQ('q2',this,true)"><div class="qletter">B</div>Deux boucles imbriquées (une pour les lignes, une pour les colonnes)</div>
+      <div class="qopt" onclick="chkQ('q2',this,false)"><div class="qletter">C</div>9 boucles (4+5)</div>
+      <div class="qopt" onclick="chkQ('q2',this,false)"><div class="qletter">D</div>20 boucles (4×5)</div>
+    </div>
+    <div class="qfb" id="q2-fb"></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn-back" onclick="goTo(1)">← Tableaux</button>
+    <button class="btn-fwd" onclick="goTo(3)">Chaînes →</button>
+  </div>
+</div>
+
+<!-- SEC 3: CHAÎNES -->
+<div class="section" id="sec-3">
+  <div class="mod-badge">MODULE 03 — STRUCTURES DE DONNÉES</div>
+  <h2 class="lesson-h1">Chaînes de caractères</h2>
+  <p class="lesson-intro">Une chaîne, c'est un tableau de caractères. Chaque lettre a un index. On peut les découper, comparer, transformer, chercher — comme un tableau, mais avec des super-pouvoirs textuels.</p>
+
+  <div class="analogy">
+    <div class="a-icon">📿</div>
+    <div>
+      <div class="a-title">ANALOGIE : LE COLLIER DE PERLES</div>
+      <div class="a-text">Imagine le mot <strong>"DAKAR"</strong> comme un collier : chaque perle est une lettre. La perle 0 = 'D', la perle 1 = 'A', etc. Tu peux compter les perles, chercher une perle particulière, ou même couper le collier en deux — c'est ça, manipuler une chaîne !</div>
+    </div>
+  </div>
+
+  <!-- STRING VISUALIZER -->
+  <div class="string-viz">
+    <div class="viz-title" style="font-family:var(--display);font-weight:600;font-size:0.88rem;color:var(--muted)">🔤 Visualiseur de chaîne</div>
+    <div class="str-display" id="strDisplay"></div>
+    <div class="arr-controls">
+      <input class="vi wide" id="strInput" placeholder='Tape un mot...' value="GoMyCode Dakar" oninput="updateStr()">
+      <input class="vi" id="strSearch" placeholder="Chercher lettre">
+      <button class="vbtn vbtn-b" onclick="strFind()">🔍</button>
+      <button class="vbtn vbtn-p" onclick="updateStr()">↺</button>
+    </div>
+    <div class="arr-msg" id="strMsg">👆 Clique sur une lettre pour voir son index et son code ASCII</div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h4>📏 length</h4>
+      <p>Nombre de caractères. <code>"Dakar".length</code> → 5. Les espaces comptent ! <code>"GoMyCode Dakar".length</code> → 14.</p>
+    </div>
+    <div class="card">
+      <h4>✂️ substring / slice</h4>
+      <p><code>"Dakar".slice(0,3)</code> → "Dak". Extraire une portion. <code>slice(début, fin)</code> — fin non incluse.</p>
+    </div>
+    <div class="card">
+      <h4>🔠 toUpperCase / toLowerCase</h4>
+      <p>Convertir la casse. <code>"dakar".toUpperCase()</code> → "DAKAR". Utile pour les comparaisons insensibles à la casse.</p>
+    </div>
+    <div class="card">
+      <h4>🔍 indexOf / includes</h4>
+      <p><code>"GoMyCode".indexOf("My")</code> → 2. <code>"GoMyCode".includes("Code")</code> → true. Chercher dans une chaîne.</p>
+    </div>
+    <div class="card">
+      <h4>🔗 Concaténation</h4>
+      <p><code>"Bon" + "jour"</code> → "Bonjour". En JS, le + colle les chaînes. Ou <code>`Bonjour ${nom}`</code> avec les templates.</p>
+    </div>
+    <div class="card">
+      <h4>✂️ split</h4>
+      <p><code>"Dakar,Thiès,Ziguinchor".split(",")</code> → tableau. Découper une chaîne selon un séparateur.</p>
+    </div>
+  </div>
+
+  <div class="editor-zone">
+    <div class="ed-header">
+      <div class="ed-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <div class="ed-title">MANIPULATION DE CHAÎNES</div>
+      <div class="ed-hint">Ctrl+Enter</div>
+      <button class="run-btn" onclick="runCode('e3')">▶ Run</button>
+    </div>
+    <div class="ed-body">
+      <textarea class="code-ta" id="e3" spellcheck="false">let ville = "Dakar Sénégal"
+
+// Propriétés et méthodes de base
+console.log("Longueur : " + ville.length)
+console.log("Majuscules : " + ville.toUpperCase())
+console.log("Minuscules : " + ville.toLowerCase())
+
+// Accès par index (comme un tableau !)
+console.log("Lettre [0] : " + ville[0])
+console.log("Lettre [6] : " + ville[6])
+
+// Extraire une portion
+console.log("Ville : " + ville.slice(0, 5))
+console.log("Pays : " + ville.slice(6))
+
+// Recherche
+console.log("Position 'kar' : " + ville.indexOf("kar"))
+console.log("Contient 'Dakar' ? " + ville.includes("Dakar"))
+
+// Découpage
+let villes = "Dakar,Thiès,Ziguinchor,Saint-Louis"
+let tab = villes.split(",")
+console.log("Tableau : " + tab)
+console.log("Nombre de villes : " + tab.length)
+
+// 🎯 DÉFI : Inverse le mot "DAKAR" caractère par caractère !</textarea>
+      <div class="out-panel" id="out-e3"><div class="out-lbl">OUTPUT</div></div>
+    </div>
+  </div>
+
+  <hr class="sep">
+  <div class="quiz" id="q3">
+    <div class="quiz-q"><span class="qbadge">QUIZ</span>Quel est le résultat de <code style="font-family:var(--mono)">"GoMyCode".slice(2, 4)</code> ?</div>
+    <div class="quiz-opts">
+      <div class="qopt" onclick="chkQ('q3',this,false)"><div class="qletter">A</div>"GoMy"</div>
+      <div class="qopt" onclick="chkQ('q3',this,true)"><div class="qletter">B</div>"My"</div>
+      <div class="qopt" onclick="chkQ('q3',this,false)"><div class="qletter">C</div>"MyC"</div>
+      <div class="qopt" onclick="chkQ('q3',this,false)"><div class="qletter">D</div>"oCo"</div>
+    </div>
+    <div class="qfb" id="q3-fb"></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn-back" onclick="goTo(2)">← Matrices</button>
+    <button class="btn-fwd" onclick="goTo(4)">Procédural →</button>
+  </div>
+</div>
+
+<!-- SEC 4: INTRO PROCÉDURALE -->
+<div class="section" id="sec-4">
+  <div class="mod-badge">MODULE 04 — PROGRAMMATION PROCÉDURALE</div>
+  <h2 class="lesson-h1">Introduction à la prog. procédurale</h2>
+  <p class="lesson-intro">Un programme sans structure, c'est comme un marché sans allées — chaotique, impossible à naviguer. La programmation procédurale, c'est l'art de découper un grand problème en petits morceaux gérables.</p>
+
+  <div class="analogy">
+    <div class="a-icon">🏗️</div>
+    <div>
+      <div class="a-title">ANALOGIE : CONSTRUIRE UNE MAISON À DAKAR</div>
+      <div class="a-text">On ne fait pas tout en même temps. On a une équipe pour les <strong>fondations</strong>, une pour la <strong>maçonnerie</strong>, une pour la <strong>plomberie</strong>, une pour l'<strong>électricité</strong>. Chaque équipe fait son travail, et tout s'assemble. C'est la programmation procédurale : diviser le travail en sous-programmes spécialisés.</div>
+    </div>
+  </div>
+
+  <div class="callout c-blue">
+    <span class="c-icon">💡</span>
+    <span><strong>Pourquoi découper ?</strong> Lisibilité, réutilisabilité, maintenabilité. Un bug dans la "maçonnerie" ne touche pas la "plomberie". On corrige une fois, ça marche partout.</span>
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-l"><div class="step-n">1</div><div class="step-ln"></div></div>
+      <div class="step-c"><h5>Identifier les tâches répétitives</h5><p>Si tu écris 3 fois le même bloc de code → c'est un signe qu'il faut en faire une procédure ou fonction.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-l"><div class="step-n">2</div><div class="step-ln"></div></div>
+      <div class="step-c"><h5>Nommer clairement chaque sous-programme</h5><p>Un nom = une action. <code style="font-family:var(--mono);color:var(--blue)">calculerMoyenne()</code>, <code style="font-family:var(--mono);color:var(--blue)">afficherMenu()</code>, <code style="font-family:var(--mono);color:var(--blue)">validerEmail()</code></p></div>
+    </div>
+    <div class="step">
+      <div class="step-l"><div class="step-n">3</div><div class="step-ln"></div></div>
+      <div class="step-c"><h5>Définir les entrées (paramètres) et sorties</h5><p>Qu'est-ce que le sous-programme reçoit ? Qu'est-ce qu'il retourne ? On définit le contrat avant d'écrire le corps.</p></div>
+    </div>
+    <div class="step">
+      <div class="step-l"><div class="step-n">4</div></div>
+      <div class="step-c"><h5>Appeler depuis le programme principal</h5><p>Le programme principal orchestre les appels. Il reste court et lisible — la complexité est dans les sous-programmes.</p></div>
+    </div>
+  </div>
+
+  <div class="editor-zone">
+    <div class="ed-header">
+      <div class="ed-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <div class="ed-title">AVANT / APRÈS LA DÉCOMPOSITION</div>
+      <div class="ed-hint">Ctrl+Enter</div>
+      <button class="run-btn" onclick="runCode('e4')">▶ Run</button>
+    </div>
+    <div class="ed-body">
+      <textarea class="code-ta" id="e4" spellcheck="false">// ❌ AVANT : code répété, difficile à maintenir
+let notes1 = [12, 14, 16]
+let t1 = notes1[0] + notes1[1] + notes1[2]
+let m1 = t1 / 3
+console.log("Classe A : " + m1.toFixed(2))
+
+let notes2 = [10, 18, 14]
+let t2 = notes2[0] + notes2[1] + notes2[2]
+let m2 = t2 / 3
+console.log("Classe B : " + m2.toFixed(2))
+
+console.log("---")
+
+// ✅ APRÈS : procédure réutilisable
+function calculerMoyenne(notes, nomClasse) {
+  let total = 0
+  for (let i = 0; i < notes.length; i++) {
+    total += notes[i]
+  }
+  let moy = total / notes.length
+  console.log(nomClasse + " : " + moy.toFixed(2))
+}
+
+calculerMoyenne([12, 14, 16], "Classe A")
+calculerMoyenne([10, 18, 14], "Classe B")
+calculerMoyenne([15, 17, 13, 11], "Classe C")</textarea>
+      <div class="out-panel" id="out-e4"><div class="out-lbl">OUTPUT</div></div>
+    </div>
+  </div>
+
+  <hr class="sep">
+  <div class="quiz" id="q4">
+    <div class="quiz-q"><span class="qbadge">QUIZ</span>Quel est le principal avantage de décomposer un programme en procédures/fonctions ?</div>
+    <div class="quiz-opts">
+      <div class="qopt" onclick="chkQ('q4',this,false)"><div class="qletter">A</div>Le programme s'exécute plus vite</div>
+      <div class="qopt" onclick="chkQ('q4',this,false)"><div class="qletter">B</div>Le code est plus court en nombre de lignes</div>
+      <div class="qopt" onclick="chkQ('q4',this,true)"><div class="qletter">C</div>Le code est réutilisable, lisible et plus facile à corriger</div>
+      <div class="qopt" onclick="chkQ('q4',this,false)"><div class="qletter">D</div>On n'a plus besoin de variables</div>
+    </div>
+    <div class="qfb" id="q4-fb"></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn-back" onclick="goTo(3)">← Chaînes</button>
+    <button class="btn-fwd" onclick="goTo(5)">Procédures & Fonctions →</button>
+  </div>
+</div>
+
+<!-- SEC 5: PROCÉDURES & FONCTIONS -->
+<div class="section" id="sec-5">
+  <div class="mod-badge">MODULE 05 — PROCÉDURALE</div>
+  <h2 class="lesson-h1">Procédures & Fonctions</h2>
+  <p class="lesson-intro">Procédure = sous-programme qui <strong>fait une action</strong> sans retourner de valeur. Fonction = sous-programme qui <strong>calcule et retourne</strong> une valeur. Les deux sont des blocs réutilisables.</p>
+
+  <div class="analogy">
+    <div class="a-icon">🧑‍🍳</div>
+    <div>
+      <div class="a-title">ANALOGIE : CHEF CUISINIER vs SERVEUR</div>
+      <div class="a-text">La <strong>procédure</strong> c'est le serveur : il fait des actions (apporter l'eau, débarrasser la table) sans te donner quelque chose à garder. La <strong>fonction</strong> c'est le chef : il prend des ingrédients, cuisine, et te <em>retourne</em> un plat. Tu repartes avec quelque chose en main — la valeur de retour !</div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h4>⚡ Procédure</h4>
+      <p>Effectue une tâche, ne retourne rien. En JS, une fonction sans <code>return</code>. Ex: <code>afficherMenu()</code>, <code>dessinerBordure()</code></p>
+    </div>
+    <div class="card">
+      <h4>🔁 Fonction</h4>
+      <p>Calcule et retourne une valeur. En JS, avec <code>return</code>. Ex: <code>calculerTVA(prix)</code> → retourne le montant TTC</p>
+    </div>
+    <div class="card">
+      <h4>📞 Appel</h4>
+      <p>On "appelle" en écrivant le nom suivi de parenthèses. <code>afficherMenu()</code> ou <code>let tva = calculerTVA(1000)</code></p>
+    </div>
+    <div class="card">
+      <h4>🏠 Portée (scope)</h4>
+      <p>Les variables déclarées DANS une fonction ne sont pas accessibles dehors. Elles "meurent" à la fin de la fonction.</p>
+    </div>
+  </div>
+
+  <!-- FUNCTION VISUALIZER -->
+  <div class="func-viz" id="funcViz">
+    <div class="fv-box">
+      <div class="fv-label">APPEL (Programme principal)</div>
+      <div class="fv-params" id="fvParams">
+        <div class="param-chip"><span>note1</span><span class="param-type">Entier = 14</span></div>
+        <div class="param-chip"><span>note2</span><span class="param-type">Entier = 16</span></div>
+        <div class="param-chip"><span>note3</span><span class="param-type">Entier = 12</span></div>
+      </div>
+      <button class="vbtn vbtn-p" style="margin-top:12px;width:100%" onclick="animateFuncCall()">▶ Appeler la fonction</button>
+    </div>
+    <div class="fv-arrow">
+      <div style="font-size:0.65rem;margin-bottom:4px">paramètres</div>
+      <div class="arrow-line"></div>
+      <div style="font-size:0.65rem;margin-top:4px">→</div>
+    </div>
+    <div class="fv-func">
+      <div class="fv-fname">calculerMoyenne(a, b, c)</div>
+      <div class="fv-fbody">
+        total ← a + b + c<br>
+        moy ← total / 3<br>
+        <div class="fv-ret" id="fvRet">RETOURNER moy</div>
+      </div>
+    </div>
+  </div>
+  <div class="arr-msg" id="funcMsg" style="margin:-10px 0 20px;padding:0 4px">👆 Clique sur "Appeler la fonction" pour voir les paramètres transiter</div>
+
+  <div class="pseudo">
+    <div><span class="cmt">// PROCÉDURE — ne retourne rien</span></div>
+    <div><span class="kw">PROCÉDURE</span> <span class="fn">AfficherBienvenue</span>(prenom : <span class="type">Chaîne</span>)</div>
+    <div><span class="kw">DÉBUT</span></div>
+    <div>&nbsp;&nbsp;<span class="kw">AFFICHER</span>(<span class="str">"Bienvenue, "</span>, prenom, <span class="str">"!"</span>)</div>
+    <div><span class="kw">FIN PROCÉDURE</span></div>
+    <br>
+    <div><span class="cmt">// FONCTION — retourne une valeur</span></div>
+    <div><span class="kw">FONCTION</span> <span class="fn">CalculerMoyenne</span>(a, b, c : <span class="type">Réel</span>) : <span class="type">Réel</span></div>
+    <div><span class="kw">VARIABLES</span></div>
+    <div>&nbsp;&nbsp;total, moy : <span class="type">Réel</span></div>
+    <div><span class="kw">DÉBUT</span></div>
+    <div>&nbsp;&nbsp;total ← a + b + c</div>
+    <div>&nbsp;&nbsp;moy ← total / <span class="val">3</span></div>
+    <div>&nbsp;&nbsp;<span class="kw">RETOURNER</span> moy</div>
+    <div><span class="kw">FIN FONCTION</span></div>
+  </div>
+
+  <!-- PORTÉE / SCOPE -->
+  <p style="font-family:var(--display);font-weight:600;font-size:0.95rem;margin:20px 0 10px">🏠 Portée des variables (Scope)</p>
+  <table class="scope-table">
+    <tr>
+      <th>Portée</th><th>Déclarée</th><th>Accessible</th><th>Exemple</th>
+    </tr>
+    <tr>
+      <td><span class="scope-global">Globale</span></td>
+      <td>En dehors de toute fonction</td>
+      <td>Partout dans le programme</td>
+      <td><code style="font-family:var(--mono);font-size:0.78rem">let appName = "GoMyCode"</code></td>
+    </tr>
+    <tr>
+      <td><span class="scope-local">Locale</span></td>
+      <td>À l'intérieur d'une fonction</td>
+      <td>Uniquement dans cette fonction</td>
+      <td><code style="font-family:var(--mono);font-size:0.78rem">let total = a + b</code></td>
+    </tr>
+    <tr>
+      <td><span class="scope-param">Paramètre</span></td>
+      <td>Dans la signature de la fonction</td>
+      <td>Uniquement dans cette fonction</td>
+      <td><code style="font-family:var(--mono);font-size:0.78rem">function f(a, b)</code></td>
+    </tr>
+  </table>
+
+  <div class="editor-zone">
+    <div class="ed-header">
+      <div class="ed-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <div class="ed-title">PROCÉDURES & FONCTIONS EN PRATIQUE</div>
+      <div class="ed-hint">Ctrl+Enter</div>
+      <button class="run-btn" onclick="runCode('e5')">▶ Run</button>
+    </div>
+    <div class="ed-body">
+      <textarea class="code-ta" id="e5" spellcheck="false">// ===== PROCÉDURE (pas de return) =====
+function afficherBienvenue(prenom) {
+  console.log("🎉 Bienvenue " + prenom + " à GoMyCode Dakar !")
+}
+
+// ===== FONCTIONS (avec return) =====
+function calculerMoyenne(notes) {
+  let total = 0
+  for (let n of notes) total += n
+  return total / notes.length
+}
+
+function estRecu(moyenne) {
+  return moyenne >= 10  // retourne un BOOLÉEN
+}
+
+function mention(moyenne) {
+  if (moyenne >= 16) return "Très bien"
+  if (moyenne >= 14) return "Bien"
+  if (moyenne >= 12) return "Assez bien"
+  if (moyenne >= 10) return "Passable"
+  return "Insuffisant"
+}
+
+// ===== PROGRAMME PRINCIPAL =====
+afficherBienvenue("Amadou")
+afficherBienvenue("Fatou")
+
+let notes = [14, 16, 12, 18, 10]
+let moy = calculerMoyenne(notes)
+
+console.log("Moyenne : " + moy.toFixed(2))
+console.log("Reçu ? " + estRecu(moy))
+console.log("Mention : " + mention(moy))</textarea>
+      <div class="out-panel" id="out-e5"><div class="out-lbl">OUTPUT</div></div>
+    </div>
+  </div>
+
+  <hr class="sep">
+  <div class="quiz" id="q5">
+    <div class="quiz-q"><span class="qbadge">QUIZ</span>Quelle est la différence fondamentale entre une procédure et une fonction ?</div>
+    <div class="quiz-opts">
+      <div class="qopt" onclick="chkQ('q5',this,false)"><div class="qletter">A</div>Une procédure est plus rapide qu'une fonction</div>
+      <div class="qopt" onclick="chkQ('q5',this,true)"><div class="qletter">B</div>Une fonction retourne une valeur, une procédure non</div>
+      <div class="qopt" onclick="chkQ('q5',this,false)"><div class="qletter">C</div>Une procédure peut avoir des paramètres, une fonction non</div>
+      <div class="qopt" onclick="chkQ('q5',this,false)"><div class="qletter">D</div>Il n'y a aucune différence en JavaScript</div>
+    </div>
+    <div class="qfb" id="q5-fb"></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn-back" onclick="goTo(4)">← Procédural</button>
+    <button class="btn-fwd" onclick="goTo(6)">Paramètres →</button>
+  </div>
+</div>
+
+<!-- SEC 6: PARAMÈTRES -->
+<div class="section" id="sec-6">
+  <div class="mod-badge">MODULE 06 — PROCÉDURALE</div>
+  <h2 class="lesson-h1">Paramètres & Transmission</h2>
+  <p class="lesson-intro">Les paramètres sont les portes d'entrée d'une fonction. Comment les données transitent-elles ? Par valeur (une copie) ou par référence (l'original) ? Comprendre ça évite des bugs subtils.</p>
+
+  <div class="analogy">
+    <div class="a-icon">📬</div>
+    <div>
+      <div class="a-title">ANALOGIE : PHOTOCOPIE vs ORIGINAL</div>
+      <div class="a-text"><strong>Par valeur</strong> : tu donnes une <em>photocopie</em> de ton document. L'autre personne peut la modifier, écrire dessus — ton original reste intact. <strong>Par référence</strong> : tu donnes ton <em>document original</em>. Si l'autre le modifie, TU LE VOIS aussi. Voilà la différence en programmation !</div>
+    </div>
+  </div>
+
+  <!-- PARAM TRANSMISSION DEMO -->
+  <div class="param-demo">
+    <div class="pd-box">
+      <div class="pd-title" style="color:var(--blue)">📋 Passage PAR VALEUR</div>
+      <div class="pd-sub">Nombres, booléens, chaînes primitives. Une <strong>copie</strong> est passée — l'original ne change pas.</div>
+      <div class="pseudo" style="margin:0;padding:14px;font-size:0.75rem;line-height:1.8">
+        <div><span class="cmt">// La variable x n'est PAS modifiée</span></div>
+        <div><span class="fn">doubler</span>(x) :</div>
+        <div>&nbsp;&nbsp;x ← x × <span class="val">2</span> <span class="cmt">// copie locale</span></div>
+        <div><span class="kw">FIN</span> <span class="cmt">// x original = inchangé</span></div>
+      </div>
+    </div>
+    <div class="pd-box">
+      <div class="pd-title" style="color:var(--green)">🔗 Passage PAR RÉFÉRENCE</div>
+      <div class="pd-sub">Tableaux, objets. La <strong>référence</strong> (adresse mémoire) est passée — l'original PEUT être modifié.</div>
+      <div class="pseudo" style="margin:0;padding:14px;font-size:0.75rem;line-height:1.8">
+        <div><span class="cmt">// Le tableau ORIGINAL est modifié !</span></div>
+        <div><span class="fn">doubler</span>(tab) :</div>
+        <div>&nbsp;&nbsp;tab[0] ← tab[0] × <span class="val">2</span> <span class="cmt">// original!</span></div>
+        <div><span class="kw">FIN</span> <span class="cmt">// tab[0] a changé</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout c-yellow">
+    <span class="c-icon">⚠️</span>
+    <span>En JavaScript : les <strong>types primitifs</strong> (number, string, boolean) sont passés par valeur. Les <strong>objets et tableaux</strong> sont passés par référence. C'est la source d'erreurs classique chez les débutants !</span>
+  </div>
+
+  <!-- PARAMÈTRE TYPES -->
+  <p style="font-family:var(--display);font-weight:600;font-size:0.95rem;margin:20px 0 12px">📋 Types de paramètres</p>
+  <table class="scope-table">
+    <tr><th>Type</th><th>Description</th><th>Exemple pseudocode</th></tr>
+    <tr>
+      <td><span class="scope-param">Paramètre d'entrée</span></td>
+      <td>Données reçues par la fonction (lecture seule)</td>
+      <td><code style="font-family:var(--mono);font-size:0.76rem">ENTRÉE a : Entier</code></td>
+    </tr>
+    <tr>
+      <td><span class="scope-local">Paramètre de sortie</span></td>
+      <td>Résultat transmis au programme appelant</td>
+      <td><code style="font-family:var(--mono);font-size:0.76rem">SORTIE resultat : Réel</code></td>
+    </tr>
+    <tr>
+      <td><span class="scope-global">Paramètre E/S</span></td>
+      <td>Reçu ET modifié (passage par référence)</td>
+      <td><code style="font-family:var(--mono);font-size:0.76rem">E/S tableau : Tableau</code></td>
+    </tr>
+  </table>
+
+  <div class="pseudo">
+    <div><span class="cmt">// Paramètres d'entrée — valeurs copiées</span></div>
+    <div><span class="kw">FONCTION</span> <span class="fn">Aire</span>(longueur, largeur : <span class="type">Entier</span>) : <span class="type">Entier</span></div>
+    <div><span class="kw">DÉBUT</span></div>
+    <div>&nbsp;&nbsp;<span class="kw">RETOURNER</span> longueur × largeur</div>
+    <div><span class="kw">FIN FONCTION</span></div>
+    <br>
+    <div><span class="cmt">// Paramètre tableau — référence partagée</span></div>
+    <div><span class="kw">PROCÉDURE</span> <span class="fn">DoubleTab</span>(tab : <span class="type">TABLEAU</span> <span class="kw">de</span> <span class="type">Entier</span>)</div>
+    <div><span class="kw">DÉBUT</span></div>
+    <div>&nbsp;&nbsp;<span class="kw">POUR</span> i <span class="kw">DE</span> <span class="val">0</span> <span class="kw">À</span> taille(tab)-<span class="val">1</span> <span class="kw">FAIRE</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;tab[i] ← tab[i] × <span class="val">2</span> <span class="cmt">// modifie l'original !</span></div>
+    <div>&nbsp;&nbsp;<span class="kw">FIN POUR</span></div>
+    <div><span class="kw">FIN PROCÉDURE</span></div>
+  </div>
+
+  <div class="editor-zone">
+    <div class="ed-header">
+      <div class="ed-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <div class="ed-title">VALEUR vs RÉFÉRENCE — Observe la différence !</div>
+      <div class="ed-hint">Ctrl+Enter</div>
+      <button class="run-btn" onclick="runCode('e6')">▶ Run</button>
+    </div>
+    <div class="ed-body">
+      <textarea class="code-ta" id="e6" spellcheck="false">// ===== PASSAGE PAR VALEUR (nombre) =====
+function doubler(x) {
+  x = x * 2  // modifie la COPIE locale
+  console.log("  Dans la fonction : x = " + x)
+}
+
+let age = 20
+console.log("Avant appel : age = " + age)
+doubler(age)
+console.log("Après appel : age = " + age)  // inchangé !
+
+console.log("")
+
+// ===== PASSAGE PAR RÉFÉRENCE (tableau) =====
+function doublerTab(tab) {
+  for (let i = 0; i < tab.length; i++) {
+    tab[i] = tab[i] * 2  // modifie l'ORIGINAL
+  }
+}
+
+let notes = [10, 14, 16]
+console.log("Avant appel : notes = " + notes)
+doublerTab(notes)
+console.log("Après appel : notes = " + notes)  // MODIFIÉ !
+
+console.log("")
+
+// ===== FONCTIONS AVEC MULTIPLES PARAMÈTRES =====
+function creerFiche(nom, age, ville, estEtudiant) {
+  return `${nom}, ${age} ans, ${ville} [${estEtudiant ? "Étudiant" : "Pro"}]`
+}
+
+console.log(creerFiche("Awa Diallo", 22, "Dakar", true))
+console.log(creerFiche("Ousmane Ba", 30, "Thiès", false))</textarea>
+      <div class="out-panel" id="out-e6"><div class="out-lbl">OUTPUT</div></div>
+    </div>
+  </div>
+
+  <div class="callout c-green">
+    <span class="c-icon">✅</span>
+    <span><strong>Bonne pratique :</strong> si tu ne veux pas modifier l'original d'un tableau, fais-en une copie d'abord : <code style="font-family:var(--mono)">let copie = [...tab]</code> (spread operator). Ainsi tu travailles sur la copie.</span>
+  </div>
+
+  <hr class="sep">
+  <div class="quiz" id="q6">
+    <div class="quiz-q"><span class="qbadge">QUIZ</span>On passe un tableau <code style="font-family:var(--mono)">notes = [10,14,16]</code> à une fonction qui modifie <code style="font-family:var(--mono)">notes[0] = 99</code>. Après l'appel, que vaut <code style="font-family:var(--mono)">notes[0]</code> dans le programme principal ?</div>
+    <div class="quiz-opts">
+      <div class="qopt" onclick="chkQ('q6',this,false)"><div class="qletter">A</div>10 — la copie a été modifiée, pas l'original</div>
+      <div class="qopt" onclick="chkQ('q6',this,true)"><div class="qletter">B</div>99 — le tableau est passé par référence</div>
+      <div class="qopt" onclick="chkQ('q6',this,false)"><div class="qletter">C</div>undefined — la variable n'existe plus</div>
+      <div class="qopt" onclick="chkQ('q6',this,false)"><div class="qletter">D</div>Erreur — on ne peut pas modifier un paramètre</div>
+    </div>
+    <div class="qfb" id="q6-fb"></div>
+  </div>
+
+  <!-- DÉFI FINAL DU MODULE -->
+  <p style="font-family:var(--display);font-weight:600;font-size:0.95rem;margin:24px 0 12px">🎯 DÉFI FINAL — Combine tout !</p>
+  <div class="editor-zone">
+    <div class="ed-header">
+      <div class="ed-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <div class="ed-title">SYSTÈME DE GESTION DE CLASSE</div>
+      <div class="ed-hint">Ctrl+Enter</div>
+      <button class="run-btn" onclick="runCode('eDefi')">▶ Run</button>
+    </div>
+    <div class="ed-body">
+      <textarea class="code-ta" id="eDefi" spellcheck="false">// 🏆 DÉFI : Système complet de gestion de classe
+
+// === DONNÉES (Tableau de tableaux = matrice) ===
+let classe = [
+  { nom: "Awa Diallo",    notes: [14, 16, 12, 18] },
+  { nom: "Amadou Sow",   notes: [10, 8,  14, 12] },
+  { nom: "Fatou Ndiaye", notes: [18, 20, 16, 17] },
+  { nom: "Omar Ba",      notes: [6,  9,  11, 8]  }
+]
+
+// === FONCTIONS ===
+function moyenne(notes) {
+  let total = 0
+  for (let n of notes) total += n
+  return total / notes.length
+}
+
+function mention(moy) {
+  if (moy >= 16) return "🥇 Très bien"
+  if (moy >= 14) return "🥈 Bien"
+  if (moy >= 12) return "🥉 Assez bien"
+  if (moy >= 10) return "✅ Passable"
+  return "❌ Insuffisant"
+}
+
+// === PROCÉDURE — affiche le bulletin ===
+function afficherBulletin(eleve) {
+  let moy = moyenne(eleve.notes)
+  console.log(`${eleve.nom} → ${moy.toFixed(2)}/20 — ${mention(moy)}`)
+}
+
+// === PROGRAMME PRINCIPAL ===
+console.log("=== BULLETINS DE NOTES ===")
+for (let eleve of classe) {
+  afficherBulletin(eleve)
+}
+
+// Trouver le meilleur élève
+let meilleur = classe[0]
+for (let eleve of classe) {
+  if (moyenne(eleve.notes) > moyenne(meilleur.notes)) {
+    meilleur = eleve
+  }
+}
+console.log("\n🏆 Meilleur élève : " + meilleur.nom)</textarea>
+      <div class="out-panel" id="out-eDefi"><div class="out-lbl">OUTPUT</div></div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn-back" onclick="goTo(5)">← Procédures</button>
+    <button class="btn-fwd" onclick="goTo(7)">Récapitulatif 🏆 →</button>
+  </div>
+</div>
+
+<!-- SEC 7: RÉCAP -->
+<div class="section" id="sec-7">
+  <div class="final">
+    <div style="font-size:3.5rem;margin-bottom:16px">🎓</div>
+    <h2>Cours complet !</h2>
+    <p>Tu maîtrises maintenant les structures de données et la programmation procédurale — les fondations de tout programme solide.</p>
+
+    <div class="badges-row">
+      <div class="badge-chip"><div class="be">📋</div><div class="bt">Tableaux</div></div>
+      <div class="badge-chip"><div class="be">🔢</div><div class="bt">Matrices</div></div>
+      <div class="badge-chip"><div class="be">🔤</div><div class="bt">Chaînes</div></div>
+      <div class="badge-chip"><div class="be">⚙️</div><div class="bt">Procédural</div></div>
+      <div class="badge-chip"><div class="be">🔧</div><div class="bt">Fonctions</div></div>
+      <div class="badge-chip"><div class="be">📨</div><div class="bt">Paramètres</div></div>
+    </div>
+
+    <div class="recap-grid">
+      <div class="recap-card"><h5>📋 Tableau</h5><p>Collection ordonnée, index commence à 0. Parcours avec boucle. <code style="font-family:var(--mono);font-size:0.75rem">tab[i]</code></p></div>
+      <div class="recap-card"><h5>🔢 Matrice</h5><p>Tableau 2D. Double boucle pour parcourir. Accès avec <code style="font-family:var(--mono);font-size:0.75rem">M[i][j]</code></p></div>
+      <div class="recap-card"><h5>🔤 Chaîne</h5><p>Tableau de caractères. length, slice, indexOf, split, toUpperCase.</p></div>
+      <div class="recap-card"><h5>⚙️ Procédural</h5><p>Découper en sous-programmes. Réutilisable, maintenable, lisible.</p></div>
+      <div class="recap-card"><h5>🔧 Fonctions</h5><p>Procédure = action sans retour. Fonction = calcul avec RETURN.</p></div>
+      <div class="recap-card"><h5>📨 Paramètres</h5><p>Valeur (copie) pour primitifs. Référence (original) pour tableaux.</p></div>
+    </div>
+
+    <!-- ÉDITEUR LIBRE FINAL -->
+    <div style="text-align:left;max-width:700px;margin:0 auto 32px">
+      <p style="font-family:var(--display);font-weight:600;margin-bottom:12px;font-size:0.95rem">🆓 Bac à sable — Code librement !</p>
+      <div class="editor-zone">
+        <div class="ed-header">
+          <div class="ed-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <div class="ed-title">SANDBOX</div>
+          <div class="ed-hint">Ctrl+Enter</div>
+          <button class="run-btn" onclick="runCode('eSand')">▶ Run</button>
+        </div>
+        <div class="ed-body">
+          <textarea class="code-ta" id="eSand" spellcheck="false">// 🆓 À toi de jouer !
+// Combine tableaux, matrices, chaînes et fonctions
+// comme tu veux !
+
+// Exemple de départ :
+function majusculesPremieresLettres(phrase) {
+  return phrase.split(" ")
+    .map(mot => mot[0].toUpperCase() + mot.slice(1))
+    .join(" ")
+}
+
+let titre = "bienvenue à goMyCode dakar"
+console.log(majusculesPremieresLettres(titre))</textarea>
+          <div class="out-panel" id="out-eSand"><div class="out-lbl">OUTPUT</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn-back" onclick="goTo(6)">← Paramètres</button>
+      <button class="hero-cta" onclick="goTo(0)">↩ Recommencer</button>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+</div>
+
+<script>
+// ========== STATE ==========
+let cur = 0;
+const total = 7;
+const done = new Set();
+
+const sectionNames = ['INTRO','TABLEAUX','MATRICES','CHAÎNES','PROCÉDURAL','FONCTIONS','PARAMÈTRES','RÉCAP'];
+
+function goTo(n) {
+  document.getElementById('sec-'+cur).classList.remove('active');
+  document.getElementById('nav-'+cur).classList.remove('active');
+  if (cur > 0) done.add(cur);
+  updateNav();
+  cur = n;
+  document.getElementById('sec-'+n).classList.add('active');
+  document.getElementById('nav-'+n).classList.add('active');
+  updateProg();
+  document.getElementById('hSection').textContent = sectionNames[n] || '';
+  window.scrollTo({top:0,behavior:'smooth'});
+  if (n===1) initArray();
+  if (n===2) initMatrix();
+  if (n===3) updateStr();
+}
+
+function updateNav() {
+  for (let i=1;i<=6;i++){
+    const el=document.getElementById('nav-'+i);
+    if(done.has(i) && !el.querySelector('.nav-check')){
+      el.classList.add('done');
+      const c=document.createElement('span');
+      c.className='nav-check';c.textContent='✓';
+      el.appendChild(c);
+    }
+  }
+}
+
+function updateProg() {
+  const pct=(done.size/6)*100;
+  document.getElementById('pFill').style.width=pct+'%';
+  document.getElementById('pLabel').textContent=done.size+' / 6 modules';
+}
+
+// ========== CODE RUNNER ==========
+function runCode(id) {
+  const code = document.getElementById(id).value;
+  const outId = 'out-'+id;
+  const outEl = document.getElementById(outId);
+  const logs=[];
+  const orig=console.log;
+  console.log=(...a)=>logs.push(a.map(x=>String(x)).join(' '));
+  try {
+    eval(code);
+    console.log=orig;
+    outEl.innerHTML='<div class="out-lbl">OUTPUT</div>'+
+      logs.map(l=>`<div class="out-line">${esc(l)}</div>`).join('');
+  } catch(e) {
+    console.log=orig;
+    outEl.innerHTML='<div class="out-lbl">OUTPUT</div><div class="out-err">❌ '+esc(e.message)+'</div>';
+  }
+}
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ========== QUIZ ==========
+function chkQ(qid, el, ok) {
+  el.parentElement.querySelectorAll('.qopt').forEach(o=>o.style.pointerEvents='none');
+  el.classList.add(ok?'ok':'nok');
+  const fb=document.getElementById(qid+'-fb');
+  fb.className='qfb show '+(ok?'ok':'nok');
+  fb.textContent=ok?'✅ Correct ! Bien joué.':'❌ Pas tout à fait — regarde la bonne réponse en vert.';
+  if(!ok){
+    el.parentElement.querySelectorAll('.qopt').forEach(o=>{
+      if(o.getAttribute('onclick')&&o.getAttribute('onclick').includes('true')) o.classList.add('ok');
+    });
+  }
+}
+
+// ========== ARRAY VISUALIZER ==========
+let arrData = [14, 7, 22, 5, 18, 11, 30, 3];
+
+function initArray() {
+  renderArr();
+}
+
+function renderArr() {
+  const c = document.getElementById('arrDisplay');
+  c.innerHTML='';
+  arrData.forEach((v,i)=>{
+    const cell=document.createElement('div');
+    cell.className='arr-cell';
+    cell.innerHTML=`<div class="arr-box" id="ab${i}" onclick="arrClick(${i})">${v}</div><div class="arr-idx">[${i}]</div>`;
+    c.appendChild(cell);
+  });
+}
+
+function arrClick(i) {
+  document.querySelectorAll('.arr-box').forEach(b=>b.classList.remove('hi','found'));
+  document.getElementById('ab'+i).classList.add('hi');
+  document.getElementById('arrMsg').textContent=`🎯 Index [${i}] → Valeur: ${arrData[i]} | Type: ${typeof arrData[i]}`;
+}
+
+function arrSearch() {
+  const v=parseFloat(document.getElementById('arrSearchVal').value);
+  if(isNaN(v)){document.getElementById('arrMsg').textContent='⚠️ Entrez un nombre valide';return;}
+  document.querySelectorAll('.arr-box').forEach(b=>b.classList.remove('hi','found'));
+  let found=false;
+  arrData.forEach((val,i)=>{
+    if(val===v){document.getElementById('ab'+i).classList.add('found');found=true;}
+  });
+  document.getElementById('arrMsg').textContent=found?`✅ Valeur ${v} trouvée !`:`❌ Valeur ${v} introuvable.`;
+}
+
+function arrAdd() {
+  const v=document.getElementById('arrAddVal').value.trim();
+  if(!v)return;
+  const n=isNaN(v)?v:parseFloat(v);
+  arrData.push(n);
+  renderArr();
+  document.getElementById('arrMsg').textContent=`✅ ${n} ajouté à l'index [${arrData.length-1}]`;
+}
+
+function arrPop() {
+  if(!arrData.length)return;
+  const v=arrData.pop();
+  renderArr();
+  document.getElementById('arrMsg').textContent=`🗑 Valeur ${v} supprimée. Taille: ${arrData.length}`;
+}
+
+function arrReset() {
+  arrData=[14,7,22,5,18,11,30,3];
+  renderArr();
+  document.getElementById('arrMsg').textContent='↺ Tableau réinitialisé';
+}
+
+// ========== MATRIX VISUALIZER ==========
+const matData=[
+  [1,2,3,4],
+  [5,6,7,8],
+  [9,10,11,12],
+  [13,14,15,16]
+];
+let selRow=-1, selCol=-1;
+
+function initMatrix(){renderMatrix();}
+
+function renderMatrix(){
+  const c=document.getElementById('matDisplay');
+  c.innerHTML='';
+  const wrap=document.createElement('div');
+  wrap.className='matrix-display';
+  matData.forEach((row,i)=>{
+    const tr=document.createElement('div');
+    tr.className='mat-row';
+    row.forEach((val,j)=>{
+      const td=document.createElement('div');
+      td.className='mat-cell';
+      td.id=`mc${i}_${j}`;
+      td.innerHTML=`${val}<span class="mat-coords">[${i}][${j}]</span>`;
+      td.onclick=()=>matClick(i,j);
+      tr.appendChild(td);
+    });
+    wrap.appendChild(tr);
+  });
+  c.appendChild(wrap);
+}
+
+function matClick(ri,ci){
+  selRow=ri;selCol=ci;
+  matClear();
+  document.getElementById(`mc${ri}_${ci}`).classList.add('selected');
+  document.getElementById('matMsg').textContent=`🎯 Sélectionné : M[${ri}][${ci}] = ${matData[ri][ci]}`;
+}
+
+function matClear(){
+  matData.forEach((row,i)=>row.forEach((_,j)=>{
+    const el=document.getElementById(`mc${i}_${j}`);
+    if(el)el.className='mat-cell';
+  }));
+}
+
+function matHighlight(type){
+  matClear();
+  if(type==='row'&&selRow>=0){
+    matData[selRow].forEach((_,j)=>document.getElementById(`mc${selRow}_${j}`).classList.add('hi-row'));
+    document.getElementById('matMsg').textContent=`🔴 Ligne ${selRow} surlignée`;
+  } else if(type==='col'&&selCol>=0){
+    matData.forEach((_,i)=>document.getElementById(`mc${i}_${selCol}`).classList.add('hi-col'));
+    document.getElementById('matMsg').textContent=`🔵 Colonne ${selCol} surlignée`;
+  } else if(type==='diag'){
+    matData.forEach((_,i)=>{
+      if(i<matData[i].length)document.getElementById(`mc${i}_${i}`).classList.add('hi-diag');
+    });
+    document.getElementById('matMsg').textContent=`🟣 Diagonale principale — éléments où i === j`;
+  } else {
+    document.getElementById('matMsg').textContent='👆 Clique d\'abord sur une case pour sélectionner une ligne/colonne';
+  }
+}
+
+function matReset(){matClear();selRow=-1;selCol=-1;document.getElementById('matMsg').textContent='↺ Reset';}
+
+// ========== STRING VISUALIZER ==========
+function updateStr(){
+  const s=document.getElementById('strInput').value;
+  const c=document.getElementById('strDisplay');
+  c.innerHTML='';
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    const cell=document.createElement('div');
+    cell.className='str-char';
+    const isSpace=ch===' ';
+    cell.innerHTML=`<div class="char-box${isSpace?' char-space':''}" id="sc${i}" onclick="charClick(${i})">${isSpace?'␣':esc(ch)}</div><div class="char-idx">${i}</div>`;
+    c.appendChild(cell);
+  }
+  document.getElementById('strMsg').textContent=`Longueur: ${s.length} caractères | Clique sur une lettre pour son code ASCII`;
+}
+
+function charClick(i){
+  document.querySelectorAll('.char-box').forEach(b=>b.classList.remove('hi','found'));
+  const el=document.getElementById('sc'+i);
+  if(el){el.classList.add('hi');}
+  const ch=document.getElementById('strInput').value[i];
+  document.getElementById('strMsg').textContent=`Index [${i}] → '${ch}' | ASCII: ${ch.charCodeAt(0)}`;
+}
+
+function strFind(){
+  const target=document.getElementById('strSearch').value;
+  if(!target)return;
+  const s=document.getElementById('strInput').value;
+  document.querySelectorAll('.char-box').forEach(b=>b.classList.remove('hi','found'));
+  let found=false;
+  for(let i=0;i<s.length;i++){
+    if(s[i]===target){
+      const el=document.getElementById('sc'+i);
+      if(el)el.classList.add('found');
+      found=true;
+    }
+  }
+  document.getElementById('strMsg').textContent=found?`✅ '${target}' trouvé !`:`❌ '${target}' introuvable`;
+}
+
+// ========== FUNCTION VISUALIZER ==========
+function animateFuncCall(){
+  const chips=document.querySelectorAll('#fvParams .param-chip');
+  let i=0;
+  chips.forEach(c=>c.classList.remove('flowing'));
+  document.getElementById('fvRet').style.background='rgba(63,185,80,0.08)';
+  document.getElementById('fvRet').style.borderColor='rgba(63,185,80,0.2)';
+  document.getElementById('fvRet').style.color='var(--green)';
+  document.getElementById('funcMsg').textContent='⏳ Transmission des paramètres...';
+
+  const iv=setInterval(()=>{
+    if(i<chips.length){
+      chips[i].classList.add('flowing');
+      i++;
+    } else {
+      clearInterval(iv);
+      document.getElementById('fvRet').textContent='RETOURNER 14.0';
+      document.getElementById('fvRet').style.background='rgba(255,107,53,0.12)';
+      document.getElementById('fvRet').style.borderColor='var(--primary)';
+      document.getElementById('fvRet').style.color='var(--primary)';
+      document.getElementById('funcMsg').textContent='✅ Résultat retourné → (14+16+12)/3 = 14.0';
+      setTimeout(()=>{
+        chips.forEach(c=>c.classList.remove('flowing'));
+        document.getElementById('fvRet').textContent='RETOURNER moy';
+        document.getElementById('fvRet').style.background='';
+        document.getElementById('fvRet').style.borderColor='';
+        document.getElementById('fvRet').style.color='var(--green)';
+        document.getElementById('funcMsg').textContent='🔁 Clique à nouveau pour relancer';
+      },2000);
+    }
+  },600);
+}
+
+// ========== KEYBOARD SHORTCUTS ==========
+document.querySelectorAll('.code-ta').forEach(ta=>{
+  ta.addEventListener('keydown',e=>{
+    if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();runCode(ta.id);}
+    if(e.key==='Tab'){
+      e.preventDefault();
+      const s=ta.selectionStart;
+      ta.value=ta.value.substring(0,s)+'  '+ta.value.substring(ta.selectionEnd);
+      ta.selectionStart=ta.selectionEnd=s+2;
+    }
+  });
+});
+
+// Init
+initArray();
+updateStr();
+</script>
+</body>
+</html>
